@@ -1,0 +1,73 @@
+classDiagram
+direction LR
+
+namespace Presentacion {
+  class LoginViewModel {
+    +formKey: GlobalKey~FormState~
+    +emailCtrl: TextEditingController
+    +passwordCtrl: TextEditingController
+    +handleLogin(context, ref): Future~void~
+  }
+
+  class AuthNotifier {
+    -_iniciarSesion: IniciarSesionUseCase
+    +login(correo: String, contrasena: String): Future~void~
+    +limpiarError(): void
+  }
+}
+
+namespace Dominio {
+  class IniciarSesionUseCase {
+    -_repository: AuthRepository
+    +call(correo: String, contrasena: String): Future~UsuarioEntity~
+  }
+
+  class AuthRepository {
+    <<interface>>
+    +iniciarSesion(correo: String, contrasena: String): Future~UsuarioEntity~
+    +obtenerUsuarioActual(): Future~UsuarioEntity?~
+  }
+
+  class UsuarioEntity {
+    +id: String
+    +correo: String
+    +nombreCompleto: String
+    +nombreUsuario: String
+    +esAdmin: bool
+    +fechaCreacion: DateTime
+    +copyWith(nombreCompleto, nombreUsuario): UsuarioEntity
+  }
+}
+
+namespace Datos {
+  class AuthRepositoryImpl {
+    -_source: AuthDataSourceImpl
+    +iniciarSesion(correo: String, contrasena: String): Future~UsuarioEntity~
+    +obtenerUsuarioActual(): Future~UsuarioEntity?~
+  }
+
+  class AuthDataSourceImpl {
+    -_firebaseAuth: FirebaseAuth
+    -_firestore: FirebaseFirestore
+    +iniciarSesion(correo: String, contrasena: String): Future~UsuarioModel~
+    +obtenerUsuarioActual(): Future~UsuarioModel?~
+  }
+
+  class UsuarioModel {
+    +id: String
+    +correo: String
+    +nombreCompleto: String
+    +nombreUsuario: String
+    +fromFirestore(doc): UsuarioModel
+    +toFirestore(): Map
+  }
+}
+
+LoginViewModel ..> AuthNotifier : usa
+AuthNotifier ..> IniciarSesionUseCase : depende de
+IniciarSesionUseCase --> AuthRepository : usa
+AuthRepository <|.. AuthRepositoryImpl : implementa
+AuthRepositoryImpl --> AuthDataSourceImpl : usa
+UsuarioEntity <|-- UsuarioModel : hereda
+AuthDataSourceImpl --> UsuarioModel : crea
+AuthRepositoryImpl ..> UsuarioEntity : retorna

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diagrama de Casos de Uso - Navi</title>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f3f7fb;
+      color: #111827;
+    }
+
+    .page {
+      width: 1500px;
+      min-height: 1300px;
+      padding: 34px;
+      background:
+        radial-gradient(circle at top right, rgba(47, 110, 163, 0.12), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(82, 160, 120, 0.10), transparent 22%),
+        #f3f7fb;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #d7e2ee;
+      border-radius: 28px;
+      padding: 24px 24px 14px;
+      box-shadow: 0 18px 40px rgba(17, 24, 39, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.1;
+      color: #153b5c;
+    }
+
+    p {
+      margin: 0 0 20px;
+      font-size: 18px;
+      color: #516173;
+    }
+
+    #diagram {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 1120px;
+      overflow: hidden;
+    }
+
+    #diagram svg {
+      max-width: 100%;
+      max-height: 1120px;
+      width: auto;
+      height: auto;
+    }
+
+    .status {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <h1>Diagrama de Casos de Uso - Navi</h1>
+      <p>Version sencilla con actores, limite del sistema, asociaciones y relaciones include/extend.</p>
+      <div id="diagram" aria-label="Diagrama de casos de uso"></div>
+    </div>
+  </div>
+  <div id="status" class="status">rendering</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    const graphDefinition = String.raw`flowchart LR
+    classDef actor fill:#ffffff,stroke:#333333,stroke-width:1px,color:#111111;
+    classDef usecase fill:#eef7ff,stroke:#2f6ea3,stroke-width:1px,color:#111111;
+
+    usuario["Actor<br/>Usuario registrado"]:::actor
+    admin["Actor<br/>Administrador"]:::actor
+    firebase["Actor<br/>Firebase Auth / Firestore"]:::actor
+    camaraMl["Actor<br/>Camara + modelo ML"]:::actor
+    mapas["Actor<br/>GPS + mapas / rutas"]:::actor
+
+    subgraph sistema["Limite del sistema: App Navi"]
+        direction TB
+        ucAuth([Registrarse / iniciar sesion]):::usecase
+        ucMapa([Explorar mapa turistico]):::usecase
+        ucBuscar([Buscar lugares]):::usecase
+        ucDetalle([Ver detalle de lugar]):::usecase
+        ucRuta([Obtener ruta al lugar]):::usecase
+        ucVisita([Marcar lugar como visitado]):::usecase
+        ucCalificar([Calificar lugar]):::usecase
+        ucCamara([Escanear lugar con camara]):::usecase
+        ucDetectar([Detectar lugar]):::usecase
+        ucFeed([Ver feed e interactuar]):::usecase
+        ucPublicar([Crear publicacion]):::usecase
+        ucPerfil([Gestionar perfil y seguimiento]):::usecase
+        ucAdminLugares([Gestionar lugares turisticos]):::usecase
+        ucAdminStats([Consultar estadisticas]):::usecase
+    end
+
+    usuario --- ucAuth
+    usuario --- ucMapa
+    usuario --- ucBuscar
+    usuario --- ucDetalle
+    usuario --- ucRuta
+    usuario --- ucVisita
+    usuario --- ucCalificar
+    usuario --- ucCamara
+    usuario --- ucFeed
+    usuario --- ucPublicar
+    usuario --- ucPerfil
+
+    admin --- ucAdminLugares
+    admin --- ucAdminStats
+
+    firebase --- ucAuth
+    firebase --- ucMapa
+    firebase --- ucFeed
+    firebase --- ucPublicar
+    firebase --- ucPerfil
+    firebase --- ucAdminLugares
+    firebase --- ucAdminStats
+
+    camaraMl --- ucDetectar
+    mapas --- ucMapa
+    mapas --- ucRuta
+
+    ucCamara -. "<<include>>" .-> ucDetectar
+    ucBuscar -. "<<extend>>" .-> ucMapa
+    ucDetalle -. "<<extend>>" .-> ucMapa
+    ucRuta -. "<<extend>>" .-> ucDetalle
+    ucVisita -. "<<extend>>" .-> ucDetalle
+    ucCalificar -. "<<extend>>" .-> ucDetalle`;
+
+    const statusNode = document.getElementById("status");
+    const diagramNode = document.getElementById("diagram");
+
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "neutral",
+      securityLevel: "loose",
+      flowchart: {
+        htmlLabels: true,
+        curve: "basis"
+      }
+    });
+
+    async function renderDiagram() {
+      try {
+        const { svg } = await mermaid.render("navi-usecase-diagram", graphDefinition);
+        diagramNode.innerHTML = svg;
+        statusNode.textContent = "rendered";
+      } catch (error) {
+        diagramNode.innerHTML = "<pre>" + String(error) + "</pre>";
+        statusNode.textContent = "error";
+      }
+    }
+
+    window.addEventListener("load", renderDiagram);
+  </script>
+</body>
+</html>

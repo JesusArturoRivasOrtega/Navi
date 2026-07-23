@@ -1,0 +1,1 @@
+enum TipoListaSocial { seguidores, siguiendo }

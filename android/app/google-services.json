@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "734363378727",
+    "project_id": "navi-5897f",
+    "storage_bucket": "navi-5897f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:734363378727:android:1c41359ed3e1de5e21da02",
+        "android_client_info": {
+          "package_name": "com.example.navi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyADP1iPgVmPZadDu5Z6Df-Tdxkblg-XFmQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

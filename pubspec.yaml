@@ -1,0 +1,84 @@
+name: navi
+description: NAVI - Aplicación de turismo inteligente
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  flutter_image_compress: ^2.3.0
+
+  # State management
+  flutter_riverpod: ^2.4.9
+  riverpod_annotation: ^2.3.3
+
+  # Navigation
+  go_router: ^13.2.0
+
+  # Firebase
+  firebase_core: ^4.6.0
+  firebase_auth: ^6.3.0
+  cloud_firestore: ^6.2.0
+  firebase_storage: ^13.1.0
+
+  # Maps
+  flutter_map: ^6.1.0
+  latlong2: ^0.9.1
+
+  # Camera & Images
+  camera: ^0.10.5+9
+  image_picker: ^1.0.7
+  cached_network_image: ^3.3.1
+  image: ^4.1.7
+
+  # ML / Detector
+  flutter_litert: ^2.0.12
+
+  # Location
+  geolocator: ^11.0.0
+
+  # Charts
+  fl_chart: ^0.66.2
+
+  # UI Utilities
+  shimmer: ^3.0.0
+  share_plus: ^7.2.2
+  url_launcher: ^6.3.0
+  intl: any
+
+  # Architecture
+  equatable: ^2.0.5
+  dartz: ^0.10.1
+  freezed_annotation: ^2.4.1
+  json_annotation: ^4.8.1
+
+  cupertino_icons: ^1.0.2
+  flutter_launcher_icons: ^0.14.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  build_runner: ^2.4.8
+  riverpod_generator: ^2.3.9
+  freezed: ^2.4.6
+  json_serializable: ^6.7.1
+  riverpod_lint: ^2.3.7
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets\\images\\navi.png"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/ml/model_unquant.tflite
+    - assets/ml/labels.txt
+    - assets/images/

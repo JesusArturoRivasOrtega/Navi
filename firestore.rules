@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isOwn(uid) {
+      return isAuth() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read: if isAuth();
+      allow create: if isOwn(uid);
+      allow update: if isOwn(uid) ||
+        (isAuth() && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['followersIds', 'followersCount', 'followingIds', 'followingCount']));
+      allow delete: if false;
+    }
+
+    match /places/{placeId} {
+      allow read: if isAuth();
+      allow write: if isAuth();
+
+      match /ratings/{userId} {
+        allow read: if isAuth();
+        allow create, update: if isAuth() && request.auth.uid == userId;
+        allow delete: if false;
+      }
+    }
+
+    match /analytics_place_visits/{visitId} {
+      allow read: if isAuth();
+      allow create: if isAuth() &&
+        request.auth.uid == request.resource.data.userId;
+      allow update, delete: if false;
+    }
+
+    match /posts/{postId} {
+      allow read: if isAuth();
+      allow create: if isAuth();
+      allow update: if isAuth();
+      allow delete: if isAuth() && request.auth.uid == resource.data.userId;
+    }
+
+    match /comments/{commentId} {
+      allow read: if isAuth();
+      allow create: if isAuth() && request.auth.uid == request.resource.data.userId;
+      allow update: if isAuth() && request.auth.uid == resource.data.userId;
+      allow delete: if isAuth() && (
+        request.auth.uid == resource.data.userId ||
+        request.auth.uid == get(/databases/$(database)/documents/posts/$(resource.data.postId)).data.userId
+      );
+    }
+  }
+}

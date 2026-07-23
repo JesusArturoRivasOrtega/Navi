@@ -1,0 +1,61 @@
+flowchart LR
+    classDef actor fill:#ffffff,stroke:#333333,stroke-width:1px,color:#111111;
+    classDef usecase fill:#eef7ff,stroke:#2f6ea3,stroke-width:1px,color:#111111;
+
+    usuario["Actor<br/>Usuario registrado"]:::actor
+    admin["Actor<br/>Administrador"]:::actor
+    firebase["Actor<br/>Firebase Auth / Firestore"]:::actor
+    camaraMl["Actor<br/>Camara + modelo ML"]:::actor
+    mapas["Actor<br/>GPS + mapas / rutas"]:::actor
+
+    subgraph sistema["Limite del sistema: App Navi"]
+        direction TB
+        ucAuth([Registrarse / iniciar sesion]):::usecase
+        ucMapa([Explorar mapa turistico]):::usecase
+        ucBuscar([Buscar lugares]):::usecase
+        ucDetalle([Ver detalle de lugar]):::usecase
+        ucRuta([Obtener ruta al lugar]):::usecase
+        ucVisita([Marcar lugar como visitado]):::usecase
+        ucCalificar([Calificar lugar]):::usecase
+        ucCamara([Escanear lugar con camara]):::usecase
+        ucDetectar([Detectar lugar]):::usecase
+        ucFeed([Ver feed e interactuar]):::usecase
+        ucPublicar([Crear publicacion]):::usecase
+        ucPerfil([Gestionar perfil y seguimiento]):::usecase
+        ucAdminLugares([Gestionar lugares turisticos]):::usecase
+        ucAdminStats([Consultar estadisticas]):::usecase
+    end
+
+    usuario --- ucAuth
+    usuario --- ucMapa
+    usuario --- ucBuscar
+    usuario --- ucDetalle
+    usuario --- ucRuta
+    usuario --- ucVisita
+    usuario --- ucCalificar
+    usuario --- ucCamara
+    usuario --- ucFeed
+    usuario --- ucPublicar
+    usuario --- ucPerfil
+
+    admin --- ucAdminLugares
+    admin --- ucAdminStats
+
+    firebase --- ucAuth
+    firebase --- ucMapa
+    firebase --- ucFeed
+    firebase --- ucPublicar
+    firebase --- ucPerfil
+    firebase --- ucAdminLugares
+    firebase --- ucAdminStats
+
+    camaraMl --- ucDetectar
+    mapas --- ucMapa
+    mapas --- ucRuta
+
+    ucCamara -. "<<include>>" .-> ucDetectar
+    ucBuscar -. "<<extend>>" .-> ucMapa
+    ucDetalle -. "<<extend>>" .-> ucMapa
+    ucRuta -. "<<extend>>" .-> ucDetalle
+    ucVisita -. "<<extend>>" .-> ucDetalle
+    ucCalificar -. "<<extend>>" .-> ucDetalle
